@@ -29,6 +29,7 @@ export default {
 	/** @param {Request} request @param {{ TRIPSHOT_USER: string, TRIPSHOT_PASSWORD: string }} env */
 	async fetch(request, env) {
 		const origin = request.headers.get('origin') ?? '';
+		/** @type {Record<string, string>} */
 		const cors = ALLOWED_ORIGINS.includes(origin)
 			? { 'access-control-allow-origin': origin, vary: 'origin' }
 			: {};

@@ -8,6 +8,7 @@ export function shuttles() {
 	let routes = $state(/** @type {any[] | null} */ (null));
 	let failed = $state(false);
 	let loading = false;
+	let loadedAt = 0;
 	let now = $state(Date.now());
 
 	async function loadStops() {
@@ -21,8 +22,10 @@ export function shuttles() {
 			const [live] = await Promise.all([getJSON('/live'), loadStops()]);
 			routes = live.routes;
 			failed = !stops.length;
+			loadedAt = Date.now();
 		} catch {
-			failed = true;
+			// Arrivals are clock times, so the last good answer stays useful for a minute.
+			failed = !routes || Date.now() - loadedAt > 60000;
 		} finally {
 			loading = false;
 		}

@@ -32,7 +32,7 @@ export async function getJSON(path) {
 		if (attempt) await new Promise((resolve) => setTimeout(resolve, 250));
 		let res;
 		try {
-			res = await fetch(PROXY + path);
+			res = await fetch(PROXY + path, { signal: AbortSignal.timeout(8000) });
 		} catch (error) {
 			if (attempt === 2) throw error;
 			continue;
