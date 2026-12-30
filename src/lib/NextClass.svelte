@@ -6,6 +6,7 @@
 	import { here } from '#lib/here.svelte.js';
 	import { day } from '#lib/myDay.svelte.js';
 	import { ARRIVE_EARLY_MIN, planFor, upcoming } from '#lib/schedule.js';
+	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
 
 	/** @type {{ routes: any[] | null, stops: { id: string, name: string, loc: number[] }[] | null, now: number }} */
@@ -71,7 +72,7 @@
 </script>
 
 {#if !day.classes.length}
-	<a class="empty" href="{resolve('/search')}/">
+	<a class="empty" href="{resolve('/search')}/{replayQuery('?')}">
 		<strong>Plan around your classes</strong>
 		<span>Add your schedule and we’ll tell you when to leave.</span>
 	</a>
@@ -139,7 +140,7 @@
 						t.change?.at ?? t.alight
 					).id}&place={encodeURIComponent(next.cls.place)}&after={t.walkFrom}{t.change
 						? `&then=${t.change.route.id}&thenStop=${t.change.board.id}&thenTo=${t.alight.id}`
-						: ''}">See the live route</a
+						: ''}{replayQuery('&')}">See the live route</a
 				>
 			{/if}
 		{/if}

@@ -1,6 +1,7 @@
 <script>
 	import Icon from '#lib/Icon.svelte';
 	import { DELAYS, SCENARIOS } from '#lib/serviceChanges.js';
+	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
 
 	const mlk = SCENARIOS['mlk-closure'];
@@ -45,7 +46,7 @@
 			Open a departure and tap <strong>Tell me when to leave</strong>. We’ll notify you when it’s
 			time to walk to your stop, based on the live bus and your walk.
 		</p>
-		<a class="action" href={resolve('/')}>See departures near you</a>
+		<a class="action" href="{resolve('/')}{replayQuery('?')}">See departures near you</a>
 	</div>
 </section>
 

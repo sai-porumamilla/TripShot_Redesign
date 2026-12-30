@@ -6,7 +6,8 @@
 	import RouteMap from '#lib/RouteMap.svelte';
 	import NextClass from '#lib/NextClass.svelte';
 	import { day } from '#lib/myDay.svelte.js';
-	import { applyServiceChange, scenarioFrom } from '#lib/serviceChanges.js';
+	import { replay, replayQuery } from '#lib/replay.svelte.js';
+	import { applyServiceChange } from '#lib/serviceChanges.js';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 
@@ -15,10 +16,9 @@
 	let failed = $state(false);
 	let now = $state(Date.now());
 	/** Active service change (only via `?scenario=…` today: TripShot has no structured closures). */
-	let change = $state(/** @type {import('#lib/serviceChanges.js').ServiceChange | null} */ (null));
+	const change = $derived(replay.change);
 
 	onMount(() => {
-		change = scenarioFrom(location.search);
 		locate();
 		getJSON('/stops').then(
 			(s) => (stops = s),
@@ -45,7 +45,6 @@
 	);
 	const list = $derived(data ? departures(data.routes, data.stops, here.loc, now) : null);
 	const nearby = $derived(data ? nearbyStops(data.stops, here.loc).slice(0, 2) : []);
-	const scenarioQuery = $derived(change ? `&scenario=${change.id}` : '');
 
 	// A route that serves the moved stop, drawn faded for context on the service-change map
 	const moved = $derived.by(() => {
@@ -98,6 +97,7 @@
 		<span class="visually-hidden">Where to?</span>
 		<input name="to" type="search" placeholder="Where to? Building, dorm, stop" />
 	</label>
+	{#if change}<input type="hidden" name="scenario" value={change.id} />{/if}
 	<button class="desktop">Find a trip</button>
 </form>
 
@@ -156,7 +156,7 @@
 					<li>
 						<a
 							class="dep"
-							href="{resolve('/route')}/?id={d.route.id}&stop={d.stop.id}{scenarioQuery}"
+							href="{resolve('/route')}/?id={d.route.id}&stop={d.stop.id}{replayQuery('&')}"
 							aria-label="{d.route.name} from {d.stop.name}, {d.minutes === 0
 								? 'arriving now'
 								: `${d.live ? '' : 'about '}${d.minutes} minutes`}. See the live route."
@@ -203,7 +203,7 @@
 				<p class="card-text">
 					Search a building, dorm, or stop. Compare shuttle options with walking.
 				</p>
-				<a class="action" href="{resolve('/search')}/">Search by destination</a>
+				<a class="action" href="{resolve('/search')}/{replayQuery('?')}">Search by destination</a>
 			</div>
 		{/if}
 		<div class="card">

@@ -4,6 +4,7 @@
 import { getJSON } from './api.js';
 import { shortName } from './departures.js';
 import { pickVehicle } from './route.js';
+import { applyServiceChange, SCENARIOS } from './serviceChanges.js';
 import { resolve } from '$app/paths';
 
 /**
@@ -21,7 +22,8 @@ export function connection(q) {
 	const [id, stop, to] = [q.then, q.thenStop, q.thenTo];
 	if (!id || !stop || !to) return null;
 	const s = $state({
-		/** @type {{ name: string, color: string } | null} */ route: null,
+		/** @type {{ name: string, color: string, stops: { id: string, name: string, loc: number[] }[] } | null} */ route:
+			null,
 		/** @type {{ vehicles: import('./route.js').Vehicle[] } | null} */ live: null,
 		checked: false // a live check came back (or failed), so "none found" means none reporting
 	});
@@ -36,6 +38,13 @@ export function connection(q) {
 		);
 	load();
 	const poll = setInterval(load, 20000);
+	// a closure can move the change stop: the live buses then have to serve the temporary one too
+	const change = SCENARIOS[q.scenario ?? ''];
+	const vehicles = $derived(
+		change && s.route && s.live
+			? applyServiceChange(change, s.route.stops, [s.live]).routes[0].vehicles
+			: s.live?.vehicles
+	);
 	const keep = ['place', 'after', 'scenario'].flatMap((k) => {
 		const v = q[k];
 		return v ? [`&${k}=${encodeURIComponent(v)}`] : [];
@@ -53,7 +62,7 @@ export function connection(q) {
 		},
 		/** When the next one leaves the change stop, at least a minute after you get there. */
 		next: (arriveAt) => {
-			const p = s.live ? pickVehicle(s.live.vehicles, stop, arriveAt + 2 * 60000) : null;
+			const p = vehicles ? pickVehicle(vehicles, stop, arriveAt + 2 * 60000) : null;
 			return p ? Date.parse(p.at.eta) : null;
 		},
 		dispose: () => clearInterval(poll)

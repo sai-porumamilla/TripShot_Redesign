@@ -20,6 +20,7 @@
 	import busWhite from '#lib/assets/icons/bus-white.svg';
 	import busInk from '#lib/assets/icons/bus-ink.svg';
 	import alertBell from '#lib/assets/icons/alert-bell.svg';
+	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -238,7 +239,8 @@
 	$effect(() => {
 		if (!late || !dest || all) return;
 		Promise.all([getJSON('/live'), getJSON('/stops')]).then(
-			([l, st]) => (all = { routes: l.routes, stops: st }),
+			([l, st]) =>
+				(all = change ? applyServiceChange(change, st, l.routes) : { routes: l.routes, stops: st }),
 			() => {}
 		);
 	});
@@ -336,7 +338,7 @@
 	<div class="empty">
 		<h1>Route unavailable</h1>
 		<p>We couldn’t load this route right now.</p>
-		<a href={resolve('/')}>Back to running now</a>
+		<a href="{resolve('/')}{replayQuery('?')}">Back to running now</a>
 	</div>
 {:else}
 	<div class="page" style:--route={color} style:--on-route={onColor}>
@@ -346,7 +348,7 @@
 		</div>
 
 		<header class="arrival" class:dark-text={onColor === '#000000'}>
-			<a class="back" href={resolve('/')} onclick={back} aria-label="Back"
+			<a class="back" href="{resolve('/')}{replayQuery('?')}" onclick={back} aria-label="Back"
 				><img src={backWhite} alt="" width="16" height="28" /></a
 			>
 			<div class="arrival-main">

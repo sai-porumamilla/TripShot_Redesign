@@ -2,6 +2,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import { getJSON } from '#lib/api.js';
 	import { routeAbbrev, shortName, textOn } from '#lib/departures.js';
+	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 
@@ -57,7 +58,11 @@
 	<ul class="routes">
 		{#each routes as r (r.id)}
 			<li>
-				<a class="route" class:off={!r.vehicles.length} href="{resolve('/route')}/?id={r.id}">
+				<a
+					class="route"
+					class:off={!r.vehicles.length}
+					href="{resolve('/route')}/?id={r.id}{replayQuery('&')}"
+				>
 					<span
 						class="badge"
 						class:long={routeAbbrev(r.name).length > 2}

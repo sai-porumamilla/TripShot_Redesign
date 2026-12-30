@@ -6,6 +6,7 @@
 	import { here } from '#lib/here.svelte.js';
 	import { tripProgress } from '#lib/route.js';
 	import { applyServiceChange, scenarioFrom } from '#lib/serviceChanges.js';
+	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
 	import { connection } from '#lib/connection.svelte.js';
 	import { recalled, remember } from '#lib/rode.js';
@@ -237,7 +238,7 @@
 	<div class="empty">
 		<h1>Trip unavailable</h1>
 		<p>We couldn’t load this trip right now.</p>
-		<a href={resolve('/')}>Back to running now</a>
+		<a href="{resolve('/')}{replayQuery('?')}">Back to running now</a>
 	</div>
 {:else}
 	<div
@@ -433,7 +434,7 @@
 						{/if}
 					{/if}
 
-					<a class="end" href={resolve('/')}>{arrived ? 'Done' : 'End trip'}</a>
+					<a class="end" href="{resolve('/')}{replayQuery('?')}">{arrived ? 'Done' : 'End trip'}</a>
 				</aside>
 			</div>
 		{/if}

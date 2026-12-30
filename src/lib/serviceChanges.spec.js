@@ -7,6 +7,7 @@ import {
 	SCENARIOS
 } from './serviceChanges.js';
 import { departures, LANGSAM } from './departures.js';
+import { planTrips } from './trips.js';
 
 const transitRow = { id: 'TR', name: 'Transit Row', loc: [39.13431, -84.51395] };
 const mainGate = { id: 'MG', name: 'University Main Gate', loc: [39.1318, -84.5173] };
@@ -43,6 +44,18 @@ describe('service changes', () => {
 		// departures now send you to Jefferson Ave, not the closed Transit Row
 		const [d] = departures(out.routes, out.stops, LANGSAM.loc, now);
 		expect([d.stop.name, d.minutes]).toEqual(['Jefferson Ave (temporary)', 8]);
+	});
+
+	it('plans a searched trip from the temporary stop, not the closed one', () => {
+		const digitalFutures = { id: 'DF', name: 'Digital Futures', loc: [39.1337, -84.494] };
+		const next = [
+			{ stopId: 'TR', eta: at(8) },
+			{ stopId: 'DF', eta: at(13) }
+		];
+		const routes = [{ id: 'ne', name: 'Northeast', color: '#00843D', vehicles: [{ next }] }];
+		const out = applyServiceChange(change, [transitRow, digitalFutures], routes);
+		const plan = planTrips(out.routes, out.stops, LANGSAM.loc, digitalFutures.loc, now);
+		expect(plan.shuttles[0].board.name).toBe('Jefferson Ave (temporary)');
 	});
 
 	it('leaves data alone when the closed stop is not in it, and reads the scenario from the URL', () => {

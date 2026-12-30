@@ -5,6 +5,9 @@
 	import Icon from '#lib/Icon.svelte';
 	import { here } from '#lib/here.svelte.js';
 	import { day, loadDay } from '#lib/myDay.svelte.js';
+	import { replay, replayQuery } from '#lib/replay.svelte.js';
+	import { scenarioFrom } from '#lib/serviceChanges.js';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -22,6 +25,9 @@
 	const strip = (/** @type {string} */ p) => p.replace(/\/$/, '');
 	const isActive = (/** @type {{ href: string, also?: string }} */ item) =>
 		[item.href, item.also].some((h) => h && strip(h) === strip(page.url.pathname));
+
+	// read in the browser: pages are prerendered without a query
+	afterNavigate(() => void (replay.change = scenarioFrom(location.search)));
 
 	let now = $state(new Date());
 	onMount(() => {
@@ -51,7 +57,7 @@
 
 <div class="app">
 	<header class="topnav">
-		<a class="brand" href={resolve('/')}>
+		<a class="brand" href="{resolve('/')}{replayQuery('?')}">
 			<span class="logo"><img src={logoArrow} alt="" width="36" height="36" /></span>
 			<span class="wordmark">TripShot</span>
 		</a>
@@ -69,7 +75,7 @@
 						<a
 							class="item"
 							class:active={isActive(item)}
-							href={item.href}
+							href="{item.href}{replayQuery('?')}"
 							aria-current={isActive(item) ? 'page' : undefined}
 						>
 							<Icon name={item.icon} />{item.label}
@@ -99,7 +105,7 @@
 		{#each NAV as item (item.label)}
 			<a
 				class:active={isActive(item)}
-				href={item.href}
+				href="{item.href}{replayQuery('?')}"
 				aria-current={isActive(item) ? 'page' : undefined}>{item.label}</a
 			>
 		{/each}

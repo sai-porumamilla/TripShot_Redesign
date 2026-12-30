@@ -7,6 +7,8 @@
 	import { here, locate } from '#lib/here.svelte.js';
 	import places from '#lib/places.json';
 	import { nearestIndex, pathBetween } from '#lib/route.js';
+	import { replay, replayQuery } from '#lib/replay.svelte.js';
+	import { applyServiceChange } from '#lib/serviceChanges.js';
 	import { planTrips, searchPlaces, walkIsBest } from '#lib/trips.js';
 	import { resolve } from '$app/paths';
 	import { replaceState } from '$app/navigation';
@@ -20,6 +22,16 @@
 	let query = $state('');
 	let dest = $state(/** @type {Place | null} */ (null));
 	let open = $state(false);
+
+	// Live data with the closure being replayed (if any) applied, as on Running now
+	const change = $derived(replay.change);
+	const data = $derived(
+		live && stops.length
+			? change
+				? applyServiceChange(change, stops, live.routes)
+				: { stops, routes: live.routes }
+			: null
+	);
 
 	// Campus places from OpenStreetMap + live shuttle stops (stops win on duplicate names).
 	const allPlaces = $derived.by(() => {
@@ -64,11 +76,11 @@
 		open = false;
 		// A query-only relative URL can't lose the GitHub Pages base path, which is what this rule guards.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(`?to=${encodeURIComponent(p.name)}`, {});
+		replaceState(`?to=${encodeURIComponent(p.name)}${replayQuery('&')}`, {});
 	}
 
 	const plan = $derived(
-		dest && live && stops.length ? planTrips(live.routes, stops, here.loc, dest.loc, now) : null
+		dest && data ? planTrips(data.routes, data.stops, here.loc, dest.loc, now) : null
 	);
 	const shuttle = $derived(plan?.shuttles[0]);
 	const walkWins = $derived(!!plan && walkIsBest(plan));
@@ -130,7 +142,7 @@
 	const home = $derived(dest?.kind === 'Dorm' || dest?.kind === 'Apartments');
 	let delay = $state(''); // a delay replay (?delay=…) rides along to the live route
 	const tail = (/** @type {{ walkFrom: number }} */ t) =>
-		`&place=${encodeURIComponent(dest?.name ?? '')}&after=${t.walkFrom}${delay}`;
+		`&place=${encodeURIComponent(dest?.name ?? '')}&after=${t.walkFrom}${delay}${replayQuery('&')}`;
 
 	// Trips saved from the on-board screen (this browser only), offered before you type
 	let saved = $state(/** @type {{ to: string }[]} */ ([]));
@@ -214,9 +226,25 @@
 </form>
 
 <p class="phone from-line">From: {from}</p>
+{#if change}
+	<p class="replay">
+		<strong>{change.notice}</strong>
+		{change.replayNote}
+		<a href="{resolve('/search')}/{dest ? `?to=${encodeURIComponent(dest.name)}` : ''}"
+			>Exit replay</a
+		>
+	</p>
+{/if}
 
 {#if !dest}
-	<MyDay routes={live?.routes ?? null} {stops} {now} places={allPlaces} {saved} {pick} />
+	<MyDay
+		routes={data?.routes ?? null}
+		stops={data?.stops ?? stops}
+		{now}
+		places={allPlaces}
+		{saved}
+		{pick}
+	/>
 {:else if !plan}
 	<p class="state">
 		{failed ? 'Live shuttle data is unavailable right now.' : 'Checking live shuttles…'}
@@ -451,6 +479,15 @@
 	input::placeholder {
 		font-weight: 400;
 		color: var(--muted);
+	}
+	.replay {
+		margin-top: 10px;
+		font-size: 14px;
+		line-height: 19px;
+	}
+	.replay a {
+		color: inherit;
+		font-weight: 700;
 	}
 	.suggestions {
 		position: absolute;
