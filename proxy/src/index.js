@@ -18,7 +18,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // the upstream session and a short-lived response cache.
 // ponytail: in-memory per isolate, so each isolate logs in once and caches
 // separately. Move to KV if TripShot ever complains about login volume.
-/** @type {Promise<{ token: string, sessionId: string, expires: number }> | null} */
+// Only a finished login is shared, never its promise: Cloudflare drops the work of a visitor who
+// leaves early, so a shared promise can stay unsettled and fail everyone after them.
+/** @type {{ token: string, sessionId: string, expires: number } | null} */
 let session = null;
 /** @type {Map<string, { at: number, data: unknown }>} */
 const cache = new Map();
@@ -117,14 +119,12 @@ async function login(env) {
 
 /** GET an upstream path with the shared session; logs in again once on 401. */
 async function upstream(/** @type {any} */ env, /** @type {string} */ path, retried = false) {
-	const s = await (session && (await session).expires > Date.now()
-		? session
-		: (session = login(env).catch((e) => ((session = null), Promise.reject(e)))));
+	const s = session && session.expires > Date.now() ? session : (session = await login(env));
 	const res = await fetch(UPSTREAM + path, {
 		headers: { authorization: `Bearer ${s.token}`, 'x-session-id': s.sessionId }
 	});
 	if (res.status === 401 && !retried) {
-		session = null;
+		if (session === s) session = null;
 		return upstream(env, path, true);
 	}
 	if (!res.ok) throw new Error(`${path.split('?')[0]}: ${res.status}`);
