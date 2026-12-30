@@ -7,42 +7,17 @@
 	import NextClass from '#lib/NextClass.svelte';
 	import { day } from '#lib/myDay.svelte.js';
 	import { replay, replayQuery } from '#lib/replay.svelte.js';
-	import { applyServiceChange } from '#lib/serviceChanges.js';
+	import { shuttles } from '#lib/shuttles.svelte.js';
+	import ShuttleFallback from '#lib/ShuttleFallback.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 
-	let live = $state(/** @type {{ routes: any[] } | null} */ (null));
-	let stops = $state(/** @type {{ id: string, name: string, loc: number[] }[] | null} */ (null));
-	let failed = $state(false);
-	let now = $state(Date.now());
-	/** Active service change (only via `?scenario=…` today: TripShot has no structured closures). */
+	const feed = shuttles();
+	const data = $derived(feed.data);
+	const now = $derived(feed.now);
 	const change = $derived(replay.change);
+	onMount(locate);
 
-	onMount(() => {
-		locate();
-		getJSON('/stops').then(
-			(s) => (stops = s),
-			() => (failed = true)
-		);
-		const load = () =>
-			getJSON('/live').then(
-				(d) => ((live = d), (failed = false)),
-				() => (failed = !live)
-			);
-		load();
-		const poll = setInterval(load, 10000); // proxy caches 10 s, same cadence as TripShot's own app
-		const tick = setInterval(() => (now = Date.now()), 5000);
-		return () => (clearInterval(poll), clearInterval(tick));
-	});
-
-	// Live data with the service change (if any) applied: buses serve the temporary stop instead.
-	const data = $derived(
-		live && stops
-			? change
-				? applyServiceChange(change, stops, live.routes)
-				: { stops, routes: live.routes, closed: null }
-			: null
-	);
 	const list = $derived(data ? departures(data.routes, data.stops, here.loc, now) : null);
 	const nearby = $derived(data ? nearbyStops(data.stops, here.loc).slice(0, 2) : []);
 
@@ -142,12 +117,10 @@
 				>{/if}
 		</div>
 
-		{#if list === null}
-			<p class="state">
-				{failed
-					? 'Live shuttle data is unavailable right now. Try again in a moment.'
-					: `Loading ${feedLabel.toLowerCase()} departures…`}
-			</p>
+		{#if feed.failed || feed.empty}
+			<ShuttleFallback failed={feed.failed} retry={feed.retry} />
+		{:else if list === null}
+			<p class="state">Loading {feedLabel.toLowerCase()} departures…</p>
 		{:else if list.length === 0}
 			<p class="state">
 				No shuttles you can catch from here right now. Try searching for your destination.

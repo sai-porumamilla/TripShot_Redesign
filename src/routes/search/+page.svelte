@@ -8,30 +8,22 @@
 	import places from '#lib/places.json';
 	import { nearestIndex, pathBetween } from '#lib/route.js';
 	import { replay, replayQuery } from '#lib/replay.svelte.js';
-	import { applyServiceChange } from '#lib/serviceChanges.js';
+	import { shuttles } from '#lib/shuttles.svelte.js';
+	import ShuttleFallback from '#lib/ShuttleFallback.svelte';
 	import { planTrips, searchPlaces, walkIsBest } from '#lib/trips.js';
 	import { resolve } from '$app/paths';
 	import { replaceState } from '$app/navigation';
 	import { onMount } from 'svelte';
 
 	/** @typedef {{ name: string, loc: number[], kind: string, id?: string }} Place */
-	let stops = $state(/** @type {{ id: string, name: string, loc: number[] }[]} */ ([]));
-	let live = $state(/** @type {{ routes: any[] } | null} */ (null));
-	let failed = $state(false);
-	let now = $state(Date.now());
-	let query = $state('');
-	let dest = $state(/** @type {Place | null} */ (null));
-	let open = $state(false);
-
-	// Live data with the closure being replayed (if any) applied, as on Running now
+	const feed = shuttles();
+	const data = $derived(feed.data);
+	const now = $derived(feed.now);
 	const change = $derived(replay.change);
-	const data = $derived(
-		live && stops.length
-			? change
-				? applyServiceChange(change, stops, live.routes)
-				: { stops, routes: live.routes }
-			: null
-	);
+	const stops = $derived(feed.stops);
+	let query = $state('');
+	let requested = $state(/** @type {string | null} */ (null));
+	let open = $state(false);
 
 	// Campus places from OpenStreetMap + live shuttle stops (stops win on duplicate names).
 	const allPlaces = $derived.by(() => {
@@ -41,42 +33,28 @@
 		for (const s of stops) byName[s.name.toLowerCase()] = { ...s, kind: 'Shuttle stop' };
 		return Object.values(byName);
 	});
+	const dest = $derived(
+		requested && stops.length
+			? (allPlaces.find((p) => p.name.toLowerCase() === requested?.toLowerCase()) ??
+					searchPlaces(allPlaces, requested)[0])
+			: null
+	);
 	const suggestions = $derived(open && query !== dest?.name ? searchPlaces(allPlaces, query) : []);
 
 	onMount(() => {
 		locate();
-		query = new URLSearchParams(location.search).get('to') ?? '';
-		getJSON('/stops').then(
-			(s) => {
-				stops = s;
-				if (query)
-					choose(
-						allPlaces.find((p) => p.name.toLowerCase() === query.toLowerCase()) ??
-							searchPlaces(allPlaces, query)[0]
-					);
-			},
-			() => (failed = true)
-		);
-		const load = () =>
-			getJSON('/live').then(
-				(d) => ((live = d), (failed = false)),
-				() => (failed = !live)
-			);
-		load();
-		const poll = setInterval(load, 10000);
-		const tick = setInterval(() => (now = Date.now()), 5000);
-		return () => (clearInterval(poll), clearInterval(tick));
+		requested = query = new URLSearchParams(location.search).get('to')?.trim() ?? '';
 	});
 
 	/** @param {Place | undefined} p */
 	function choose(p) {
-		if (!p) return;
-		dest = p;
-		query = p.name;
+		const name = p?.name ?? query.trim();
+		if (!name) return;
+		requested = query = name;
 		open = false;
 		// A query-only relative URL can't lose the GitHub Pages base path, which is what this rule guards.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(`?to=${encodeURIComponent(p.name)}${replayQuery('&')}`, {});
+		replaceState(`?to=${encodeURIComponent(name)}${replayQuery('&')}`, {});
 	}
 
 	const plan = $derived(
@@ -163,16 +141,20 @@
 </script>
 
 <svelte:head>
-	<title>{dest ? `To ${dest.name}` : 'My day'} · TripShot</title>
+	<title
+		>{requested === '' ? 'My day' : requested ? `To ${dest?.name ?? requested}` : 'Search'} · TripShot</title
+	>
 </svelte:head>
 
 <div class="desktop heading">
-	<h1>{dest ? (home ? 'Find your way home' : 'Find your way there') : 'My day'}</h1>
+	<h1>{requested !== '' ? (home ? 'Find your way home' : 'Find your way there') : 'My day'}</h1>
 	<p>
-		{dest ? `Compare your options to ${dest.name}` : `${today} · from ${here.name}`}
+		{requested
+			? `Compare your options to ${dest?.name ?? requested}`
+			: `${today} · from ${here.name}`}
 	</p>
 </div>
-{#if !dest}
+{#if requested === ''}
 	<div class="phone myday-head">
 		<p>{today}</p>
 		<h1>My day</h1>
@@ -230,13 +212,16 @@
 	<p class="replay">
 		<strong>{change.notice}</strong>
 		{change.replayNote} on {feedLabel.toLowerCase()} buses.
-		<a href="{resolve('/search')}/{dest ? `?to=${encodeURIComponent(dest.name)}` : ''}"
+		<a href="{resolve('/search')}/{requested ? `?to=${encodeURIComponent(requested)}` : ''}"
 			>Exit replay</a
 		>
 	</p>
 {/if}
 
-{#if !dest}
+{#if feed.failed || feed.empty}
+	<ShuttleFallback failed={feed.failed} retry={feed.retry} to={query.trim()} />
+{/if}
+{#if requested === ''}
 	<MyDay
 		routes={data?.routes ?? null}
 		stops={data?.stops ?? stops}
@@ -245,12 +230,14 @@
 		{saved}
 		{pick}
 	/>
-{:else if !plan}
-	<p class="state">
-		{failed
-			? 'Live shuttle data is unavailable right now.'
-			: `Checking ${feedLabel.toLowerCase()} shuttles…`}
-	</p>
+{:else if !dest || !plan}
+	{#if !feed.failed}
+		<p class="state" role="status">
+			{data
+				? 'No matching destination. Try a building or stop name.'
+				: `Checking ${feedLabel.toLowerCase()} shuttles…`}
+		</p>
+	{/if}
 {:else}
 	<div class="columns">
 		<section aria-labelledby="best-title">
