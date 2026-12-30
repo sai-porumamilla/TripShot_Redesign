@@ -22,7 +22,7 @@ export const SCENARIOS = /** @type {Record<string, ServiceChange>} */ ({
 		temp: { id: 'temp-jefferson-ave', name: 'Jefferson Ave (temporary)', loc: [39.135, -84.5119] },
 		notice:
 			'Transit Row is closed until 11:30 AM (MLK Dr closure). Board on Jefferson Ave instead.',
-		replayNote: 'Replaying the Oct 7 MLK Dr closure on live buses.',
+		replayNote: 'Replaying the Oct 7 MLK Dr closure',
 		road: [
 			[39.13558, -84.51303],
 			[39.13569, -84.51324],
@@ -79,7 +79,7 @@ export const DELAYS = {
 	calhoun: {
 		minutes: 5,
 		reason: 'Heavy traffic on Calhoun St. The bus is moving. This isn’t a cancellation.',
-		note: 'Replaying a 5-min traffic delay on live buses.'
+		note: 'Replaying a 5-min traffic delay'
 	}
 };
 

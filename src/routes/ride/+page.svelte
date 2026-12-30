@@ -3,7 +3,7 @@
 	// the rider is on (by name), never the rider's phone, and stops after the trip.
 	import RouteMap from '#lib/RouteMap.svelte';
 	import places from '#lib/places.json';
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, feedLabel } from '#lib/api.js';
 	import { shortName, textOn } from '#lib/departures.js';
 	import { nearestIndex, pathBetween, rideStatus, tripProgress } from '#lib/route.js';
 	import { recalled, remember } from '#lib/rode.js';
@@ -155,7 +155,7 @@
 					{#if seenAgo !== null}<span class="pill"
 							>{seenAgo > 90
 								? `Last seen ${Math.round(seenAgo / 60)} min ago`
-								: `• Live · updated ${seenAgo}s ago`}</span
+								: `• ${feedLabel} · updated ${seenAgo}s ago`}</span
 						>{/if}
 					{#if destEta}<span class="pill">Gets off ~{clock(destEta)}</span>{/if}
 				</div>

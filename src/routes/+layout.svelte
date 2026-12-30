@@ -1,5 +1,6 @@
 <script>
 	import '../app.css';
+	import { sampleMode, clearSamples } from '#lib/api.js';
 	import favicon from '#lib/assets/favicon.png';
 	import logoArrow from '#lib/assets/icons/logo-arrow.svg';
 	import Icon from '#lib/Icon.svelte';
@@ -91,6 +92,14 @@
 		</nav>
 
 		<main>
+			{#if sampleMode}
+				<p class="sample">
+					<strong>Sample buses. Times are made up.</strong>
+					<a href="{resolve('/')}{replayQuery('?')}" data-sveltekit-reload onclick={clearSamples}
+						>Back to live data</a
+					>
+				</p>
+			{/if}
 			{#if reminder}
 				<p class="reminder appear" role="alert">
 					<span><strong>{reminder.title}.</strong> {reminder.body}</span>
@@ -122,6 +131,21 @@
 		padding: 28px 18px calc(72px + var(--safe-bottom));
 		max-width: 560px;
 		margin: 0 auto;
+	}
+	.sample {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 6px 16px;
+		background: var(--notice-bg);
+		color: var(--notice-ink);
+		padding: 12px 14px;
+		border-radius: 12px;
+		margin-bottom: 32px;
+		font-size: 14px;
+	}
+	.sample a {
+		color: inherit;
 	}
 	.reminder {
 		display: flex;

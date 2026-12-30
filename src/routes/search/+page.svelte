@@ -2,7 +2,7 @@
 	import Icon from '#lib/Icon.svelte';
 	import MyDay from '#lib/MyDay.svelte';
 	import RouteMap from '#lib/RouteMap.svelte';
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, feedLabel } from '#lib/api.js';
 	import { textOn } from '#lib/departures.js';
 	import { here, locate } from '#lib/here.svelte.js';
 	import places from '#lib/places.json';
@@ -229,7 +229,7 @@
 {#if change}
 	<p class="replay">
 		<strong>{change.notice}</strong>
-		{change.replayNote}
+		{change.replayNote} on {feedLabel.toLowerCase()} buses.
 		<a href="{resolve('/search')}/{dest ? `?to=${encodeURIComponent(dest.name)}` : ''}"
 			>Exit replay</a
 		>
@@ -247,7 +247,9 @@
 	/>
 {:else if !plan}
 	<p class="state">
-		{failed ? 'Live shuttle data is unavailable right now.' : 'Checking live shuttles…'}
+		{failed
+			? 'Live shuttle data is unavailable right now.'
+			: `Checking ${feedLabel.toLowerCase()} shuttles…`}
 	</p>
 {:else}
 	<div class="columns">
@@ -317,7 +319,7 @@
 					{/if}
 					<p class="sub">Get off at <strong>{shuttle.alight.name}</strong>.</p>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- routeLink() builds on resolve('/route') -->
-					<a class="action" href={routeLink(shuttle)}>View live route</a>
+					<a class="action" href={routeLink(shuttle)}>View {feedLabel.toLowerCase()} route</a>
 				{/if}
 			</div>
 

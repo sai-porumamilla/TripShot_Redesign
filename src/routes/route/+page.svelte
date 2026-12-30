@@ -1,6 +1,6 @@
 <script>
 	import RouteMap from '#lib/RouteMap.svelte';
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, sampleMode, feedLabel } from '#lib/api.js';
 	import {
 		distanceM,
 		headwayMin,
@@ -210,7 +210,7 @@
 			? null
 			: stale
 				? `Last seen ${Math.round(seenAgo / 60)} min ago`
-				: `• Live · updated ${seenAgo}s ago`
+				: `• ${feedLabel} · updated ${seenAgo}s ago`
 	);
 
 	// The solid part of the line: bus → your stop → destination (or the last listed stop)
@@ -331,7 +331,7 @@
 </script>
 
 <svelte:head>
-	<title>{name ? `${name} live` : 'Live route'} · TripShot</title>
+	<title>{name ? `${name} ${feedLabel.toLowerCase()}` : `${feedLabel} route`} · TripShot</title>
 </svelte:head>
 
 {#if failed && !detail}
@@ -343,7 +343,7 @@
 {:else}
 	<div class="page" style:--route={color} style:--on-route={onColor}>
 		<div class="desktop heading">
-			<h1>Your live route</h1>
+			<h1>Your {feedLabel.toLowerCase()} route</h1>
 			<p>{title}</p>
 		</div>
 
@@ -383,13 +383,14 @@
 							: ''}
 				</span>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- connection() builds on resolve('/route') -->
-				<a href={conn.href}>See {conn.name} live</a>
+				<a href={conn.href}>See {conn.name} {sampleMode ? 'route' : 'live'}</a>
 			</p>
 		{/if}
 
 		{#if delayReplay}
 			<p class="replay">
-				{delayReplay.note} <a href="{resolve('/route')}/{noReplay}">Exit replay</a>
+				{delayReplay.note} on {feedLabel.toLowerCase()} buses.
+				<a href="{resolve('/route')}/{noReplay}">Exit replay</a>
 			</p>
 		{/if}
 
@@ -517,7 +518,7 @@
 									}`
 								: live
 									? `No ${name || 'bus'} is heading to ${your?.name ?? 'your stop'} right now.`
-									: 'Loading live arrivals…'}
+									: `Loading ${feedLabel.toLowerCase()} arrivals…`}
 						</p>
 					{/if}
 				</div>

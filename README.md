@@ -5,6 +5,7 @@
 Built by Jonathan Cheruiyot, Sai Porumamilla and Evan Soreefan for the UI/UX course project "If it is broke, fix it."
 
 - **Try it:** https://sai-porumamilla.github.io/TripShot_Redesign/ (live buses, on your phone or a laptop)
+- Add `?sample=1` to try made-up bus times in this tab. Select **Back to live data** to leave sample mode.
 - **Source:** https://github.com/sai-porumamilla/TripShot_Redesign
 - **Figma:** https://www.figma.com/design/F7E1kaUqpjY6kxHisKDWsN (page "Final design")
 - **Demo video (2 min):** https://youtu.be/vjof9EEIPKQ

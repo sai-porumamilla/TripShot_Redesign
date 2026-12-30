@@ -1,6 +1,6 @@
 <script>
 	import Icon from '#lib/Icon.svelte';
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, sampleMode, feedLabel } from '#lib/api.js';
 	import { departures, nearbyStops, routeAbbrev, textOn } from '#lib/departures.js';
 	import { here, locate } from '#lib/here.svelte.js';
 	import RouteMap from '#lib/RouteMap.svelte';
@@ -105,9 +105,11 @@
 	<NextClass routes={data?.routes ?? null} stops={data?.stops ?? null} {now} />
 </div>
 
-<p class="notice"><Icon name="notice-clock" />{notice}</p>
+{#if change || !sampleMode}<p class="notice"><Icon name="notice-clock" />{notice}</p>{/if}
 {#if change}
-	<p class="replay">{change.replayNote} <a href={resolve('/')}>Exit replay</a></p>
+	<p class="replay">
+		{change.replayNote} on {feedLabel.toLowerCase()} buses. <a href={resolve('/')}>Exit replay</a>
+	</p>
 {/if}
 
 {#snippet changeMap()}
@@ -144,7 +146,7 @@
 			<p class="state">
 				{failed
 					? 'Live shuttle data is unavailable right now. Try again in a moment.'
-					: 'Loading live departures…'}
+					: `Loading ${feedLabel.toLowerCase()} departures…`}
 			</p>
 		{:else if list.length === 0}
 			<p class="state">
@@ -159,7 +161,7 @@
 							href="{resolve('/route')}/?id={d.route.id}&stop={d.stop.id}{replayQuery('&')}"
 							aria-label="{d.route.name} from {d.stop.name}, {d.minutes === 0
 								? 'arriving now'
-								: `${d.live ? '' : 'about '}${d.minutes} minutes`}. See the live route."
+								: `${d.live ? '' : 'about '}${d.minutes} minutes`}. See the {feedLabel.toLowerCase()} route."
 						>
 							<span
 								class="badge"
@@ -174,7 +176,7 @@
 							<div class="eta">
 								<strong>{d.minutes === 0 ? 'Now' : `${d.live ? '' : '~'}${d.minutes} min`}</strong>
 								<span class="live" class:est={!d.live}
-									>{d.live ? '• Live' : d.scheduled ? 'Scheduled' : 'Next lap'}</span
+									>{d.live ? `• ${feedLabel}` : d.scheduled ? 'Scheduled' : 'Next lap'}</span
 								>
 							</div>
 							<span class="desktop chev"><Icon name="chevron" /></span>
@@ -184,7 +186,7 @@
 			</ul>
 		{/if}
 		<p class="foot desktop">
-			Live arrivals are marked in blue. Scheduled times are estimates, not vehicle locations.
+			{feedLabel} arrivals are marked in blue. Scheduled times are estimates, not vehicle locations.
 		</p>
 	</section>
 

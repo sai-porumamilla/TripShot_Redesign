@@ -1,4 +1,5 @@
 <script>
+	import { feedLabel } from '#lib/api.js';
 	// "Next class" card on Running now (Figma frames 9 / 09): when to leave for your next class,
 	// how to get there, and a one-tap reminder. Plans on the same live data as the page.
 	import places from '#lib/places.json';
@@ -122,7 +123,7 @@
 			{:else}
 				<p class="line">
 					Usually {plan.typical} min {plan.by === 'walking' ? 'on foot' : `by ${plan.by}`}. We’ll
-					pick the bus at {clock(plan.planAt)}, once live buses are in range.
+					pick the bus at {clock(plan.planAt)}, once {feedLabel.toLowerCase()} buses are in range.
 				</p>
 			{/if}
 			{#if leaveAt !== null && leaveAt > now}
@@ -140,7 +141,7 @@
 						t.change?.at ?? t.alight
 					).id}&place={encodeURIComponent(next.cls.place)}&after={t.walkFrom}{t.change
 						? `&then=${t.change.route.id}&thenStop=${t.change.board.id}&thenTo=${t.alight.id}`
-						: ''}{replayQuery('&')}">See the live route</a
+						: ''}{replayQuery('&')}">See the {feedLabel.toLowerCase()} route</a
 				>
 			{/if}
 		{/if}

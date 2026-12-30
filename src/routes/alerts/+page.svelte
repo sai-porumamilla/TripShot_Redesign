@@ -1,4 +1,5 @@
 <script>
+	import { feedLabel } from '#lib/api.js';
 	import Icon from '#lib/Icon.svelte';
 	import { DELAYS, SCENARIOS } from '#lib/serviceChanges.js';
 	import { replayQuery } from '#lib/replay.svelte.js';
@@ -23,7 +24,9 @@
 	<div class="card past">
 		<p class="label"><Icon name="notice-clock" />Past alert · Oct 7</p>
 		<p class="text">{mlk.notice}</p>
-		<a class="action" href="{resolve('/')}?scenario={mlk.id}">Replay it on live buses</a>
+		<a class="action" href="{resolve('/')}?scenario={mlk.id}"
+			>Replay it on {feedLabel.toLowerCase()} buses</a
+		>
 	</div>
 
 	<div class="card past">
@@ -44,7 +47,7 @@
 		<p class="label"><Icon name="bell" />Leave-now reminders</p>
 		<p class="text">
 			Open a departure and tap <strong>Tell me when to leave</strong>. We’ll notify you when it’s
-			time to walk to your stop, based on the live bus and your walk.
+			time to walk to your stop, based on the {feedLabel.toLowerCase()} bus and your walk.
 		</p>
 		<a class="action" href="{resolve('/')}{replayQuery('?')}">See departures near you</a>
 	</div>

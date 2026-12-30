@@ -1,7 +1,7 @@
 <script>
 	// Screen 7 · On board: the active trip after you've boarded. Follows one bus (by name)
 	// to your stop and alerts you one stop before it.
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, sampleMode } from '#lib/api.js';
 	import { shortName, textOn } from '#lib/departures.js';
 	import { here } from '#lib/here.svelte.js';
 	import { tripProgress } from '#lib/route.js';
@@ -408,11 +408,11 @@
 														: ''
 											}.`
 										: conn.checked
-											? `No ${conn.name} is reporting right now. Check its live route before you get off.`
+											? `No ${conn.name} is reporting right now. Check its ${sampleMode ? 'sample' : 'live'} route before you get off.`
 											: `Checking the next ${conn.name}…`}
 								</p>
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- connection() builds on resolve('/route') -->
-								<a class="go" href={conn.href}>See {conn.name} live</a>
+								<a class="go" href={conn.href}>See {conn.name} {sampleMode ? 'route' : 'live'}</a>
 							</div>
 						{:else if headsUp}
 							<div class="card heads-up">

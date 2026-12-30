@@ -1,6 +1,6 @@
 <script>
 	import Icon from '#lib/Icon.svelte';
-	import { getJSON } from '#lib/api.js';
+	import { getJSON, sampleMode } from '#lib/api.js';
 	import { routeAbbrev, shortName, textOn } from '#lib/departures.js';
 	import { replayQuery } from '#lib/replay.svelte.js';
 	import { resolve } from '$app/paths';
@@ -44,7 +44,11 @@
 </svelte:head>
 
 <h1>Routes</h1>
-<p class="sub">Every UC shuttle route today. Open one to see its buses live on the map.</p>
+<p class="sub">
+	{sampleMode
+		? 'Open a route to see its sample buses on the map.'
+		: 'Every UC shuttle route today. Open one to see its buses live on the map.'}
+</p>
 
 {#if routes === null}
 	<p class="state">
