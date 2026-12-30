@@ -10,15 +10,15 @@ export function shuttles() {
 	let loading = false;
 	let now = $state(Date.now());
 
+	async function loadStops() {
+		if (!stops.length) stops = await getJSON('/stops');
+	}
+
 	async function load() {
 		if (loading) return;
 		loading = true;
 		try {
-			const [places, live] = await Promise.all([
-				stops.length ? stops : getJSON('/stops'),
-				getJSON('/live')
-			]);
-			stops = places;
+			const [live] = await Promise.all([getJSON('/live'), loadStops()]);
 			routes = live.routes;
 			failed = !stops.length;
 		} catch {

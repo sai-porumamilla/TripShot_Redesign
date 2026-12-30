@@ -103,7 +103,7 @@
 			: status === 'arrived'
 				? `Got off at ${dest?.name}`
 				: status === 'lost'
-					? 'Lost the bus’s live signal'
+					? 'Lost the bus’s signal'
 					: status === 'boarding'
 						? `Boarding at ${board?.name}`
 						: prog?.left === 1

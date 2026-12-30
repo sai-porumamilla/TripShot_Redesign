@@ -80,7 +80,9 @@
 	<NextClass routes={data?.routes ?? null} stops={data?.stops ?? null} {now} />
 </div>
 
-{#if change || !sampleMode}<p class="notice"><Icon name="notice-clock" />{notice}</p>{/if}
+{#if change || (!sampleMode && data && !feed.empty)}<p class="notice">
+		<Icon name="notice-clock" />{notice}
+	</p>{/if}
 {#if change}
 	<p class="replay">
 		{change.replayNote} on {feedLabel.toLowerCase()} buses. <a href={resolve('/')}>Exit replay</a>
@@ -158,9 +160,11 @@
 				{/each}
 			</ul>
 		{/if}
-		<p class="foot desktop">
-			{feedLabel} arrivals are marked in blue. Scheduled times are estimates, not vehicle locations.
-		</p>
+		{#if list?.length}
+			<p class="foot desktop">
+				{feedLabel} arrivals are marked in blue. Scheduled times are estimates, not vehicle locations.
+			</p>
+		{/if}
 	</section>
 
 	<aside class="desktop">
@@ -181,15 +185,17 @@
 				<a class="action" href="{resolve('/search')}/{replayQuery('?')}">Search by destination</a>
 			</div>
 		{/if}
-		<div class="card">
-			<p class="label">Your nearby stops</p>
-			{#each nearby as s (s.stop.id)}
-				<p class="stop">{s.stop.name}</p>
-				<p class="stop-walk">{s.walk} min walk from {from === 'you' ? 'you' : from}</p>
-			{:else}
-				<p class="stop-walk">No stops within a 10-minute walk.</p>
-			{/each}
-		</div>
+		{#if data}
+			<div class="card">
+				<p class="label">Your nearby stops</p>
+				{#each nearby as s (s.stop.id)}
+					<p class="stop">{s.stop.name}</p>
+					<p class="stop-walk">{s.walk} min walk from {from === 'you' ? 'you' : from}</p>
+				{:else}
+					<p class="stop-walk">No stops within a 10-minute walk.</p>
+				{/each}
+			</div>
+		{/if}
 	</aside>
 </div>
 

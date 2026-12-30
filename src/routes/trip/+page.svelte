@@ -1,7 +1,7 @@
 <script>
 	// Screen 7 · On board: the active trip after you've boarded. Follows one bus (by name)
 	// to your stop and alerts you one stop before it.
-	import { getJSON, sampleMode } from '#lib/api.js';
+	import { getJSON, sampleMode, feedLabel } from '#lib/api.js';
 	import { shortName, textOn } from '#lib/departures.js';
 	import { here } from '#lib/here.svelte.js';
 	import { tripProgress } from '#lib/route.js';
@@ -286,9 +286,9 @@
 		{#if !prog}
 			<p class="state">
 				{failed
-					? 'Live bus data is unavailable right now.'
+					? `${feedLabel} bus data is unavailable right now.`
 					: live && detail && !bus
-						? 'We lost this bus’s live signal. Watch for your stop: ' + (dest?.name ?? '')
+						? 'We lost this bus’s signal. Watch for your stop: ' + (dest?.name ?? '')
 						: 'Finding your bus…'}
 			</p>
 		{:else}
@@ -408,7 +408,7 @@
 														: ''
 											}.`
 										: conn.checked
-											? `No ${conn.name} is reporting right now. Check its ${sampleMode ? 'sample' : 'live'} route before you get off.`
+											? `No ${conn.name} is reporting right now. Check its ${feedLabel.toLowerCase()} route before you get off.`
 											: `Checking the next ${conn.name}…`}
 								</p>
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- connection() builds on resolve('/route') -->
